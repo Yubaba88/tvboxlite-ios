@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Fetch project zip
         run: |
-          curl -fL --retry 3 -o src.zip "https://aka.doubaocdn.com/s/4AXBBUT2jw"
+          curl -fL --retry 3 -o src.zip "https://aka.doubaocdn.com/s/RHkJSNWqun"
           mkdir -p src
           unzip -q src.zip -d src
           ls -la src
