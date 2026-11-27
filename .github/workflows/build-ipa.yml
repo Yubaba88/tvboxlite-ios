@@ -1,0 +1,40 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Fetch project zip
+        run: |
+          curl -fL --retry 3 -o src.zip "https://aka.doubaocdn.com/s/4AXBBUT2jw"
+          mkdir -p src
+          unzip -q src.zip -d src
+          ls -la src
+      - name: Install xcodegen
+        working-directory: src
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: src
+        run: xcodegen generate
+      - name: Build app
+        working-directory: src
+        run: |
+          xcodebuild -project TVBoxLite.xcodeproj -scheme TVBoxLite -configuration Release -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        working-directory: src
+        run: |
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/TVBoxLite.app build/Payload/
+          cd build
+          zip -qr TVBoxLite-unsigned.ipa Payload
+          ls -lh TVBoxLite-unsigned.ipa
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TVBoxLite-unsigned-ipa
+          path: src/build/TVBoxLite-unsigned.ipa
